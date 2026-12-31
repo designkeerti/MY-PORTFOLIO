@@ -18,23 +18,23 @@ export const cbs: Project = {
   link: { href: 'https://crossbordersupps.com', label: 'Visit crossbordersupps.com' },
   preview: cbsScenes,
   chapters: [
-    { id: 'problem', title: 'The brief was trust', kicker: 'The design problem', blocks: [
+    { id: 'problem', nav: 'The brief', title: 'The brief was trust', kicker: 'The design problem', blocks: [
       { type: 'lead', text: 'Imported supplements in India sit in a market where counterfeits and grey-market stock are the default assumption. Trust badges are what every fake store also has. I needed the trust to be structural: something the layout itself asserts, and a copycat would have to rebuild rather than paste.' },
       { type: 'img', src: S + 'home-hero.jpg', alt: 'The live home page at desktop: the brick-wall hero with a product breaking through, the stats bar, the brand conveyor and the floating nav pill', caption: 'crossbordersupps.com, as it is today. The floating glass pill at the bottom is the whole navigation.', size: 'full', ratio: '16/10' },
       { type: 'note', text: 'Attribution, plainly: I did not write the code. The CSS, PHP and JavaScript were produced by an AI assistant working to my direction across a long series of sessions. What is mine is the art direction, the design language, the composition of every page, the interaction decisions, what got rejected, and the client relationship. Every component on this page is served from this site with the store’s own markup, stylesheet and scripts. Hover, tap, scroll them.' },
     ]},
-    { id: 'language', title: 'One sentence, then a system', kicker: 'Design language', blocks: [
+    { id: 'language', nav: 'The system', title: 'One sentence, then a system', kicker: 'Design language', blocks: [
       { type: 'p', text: 'I settled the whole language on one decision: **every container in the store is a document of transit.** A product is a ticket with a route printed on it. A brand is a stamp with a country on it. A curated bundle is a full boarding pass with a barcode you tear off. The first visit of a session opens with a vault door. Once that sentence existed, every component was a consequence of it rather than a choice.' },
       { type: 'live', id: 'cbs-tokens' },
       { type: 'p', text: 'Pure black ground, three near-black panels, one cyan. Anton for anything that shouts, Inter for anything you read, JetBrains Mono for anything that looks stamped on. The palette is deliberately starved so the product photography, most of it shot on black, is the only colour on the page until a flag appears.' },
     ]},
-    { id: 'hero', title: 'A product breaking through a wall', kicker: 'The home hero', blocks: [
+    { id: 'hero', nav: 'The wall', title: 'A product breaking through a wall', kicker: 'The home hero', blocks: [
       { type: 'p', text: 'The hero is a brick wall with a hole punched through it, and the featured product sits inside the hole, behind the broken rim, with debris hanging in front of it. The cracks glow in the brand’s colour; when the conveyor slides the next product in, the old colour is frozen on one crack layer while the new one bleeds outward from the centre, stop by stop, so the wall appears to catch the new brand rather than switch to it. The stamps under the wall are the brand conveyor: click one, or wait.' },
       { type: 'live', id: 'cbs-wall' },
       { type: 'p', text: 'The first visit of a session does not start here. It starts behind a steel door: brushed grain, a bevelled face, rivet columns, a machined seam, all CSS gradients, with the logo engraved across the seam so opening the doors tears it in half. It plays once, on the home page only, because a curtain in front of a cart is furniture, not a brand moment. It also taught me something uncomfortable: a loading screen is concealer. The moment I cut it to one play, the ugly first paint it had been hiding came straight back, and I had to fix that properly.' },
       { type: 'live', id: 'cbs-vault' },
     ]},
-    { id: 'system', title: 'Four surfaces from one idea', kicker: 'Components', blocks: [
+    { id: 'system', nav: 'Four surfaces', title: 'Four surfaces from one idea', kicker: 'Components', blocks: [
       { type: 'p', text: 'The test of a design language is whether it generates components instead of decorating them. These came out of the same sentence, and they are the store’s actual components running here, not mockups.' },
       { type: 'live', id: 'cbs-cards' },
       { type: 'p', text: 'The card is a ticket. A stub carries the reference and **the route the product actually travelled**, a dashed perforation splits image from detail, and the outline is bitten by two tear notches. The notch is one SVG path that draws the outline *and* clips the card, because `overflow: hidden` clips at the padding box while the border paints at the border box, so no child can ever cut its parent’s stroke. I had the cheap version on the product page for weeks before a consistency audit caught it. Sold out is a state of the same ticket, not a different card: the price stays, the category cell becomes a status, and the button becomes a request.' },
@@ -43,7 +43,7 @@ export const cbs: Project = {
       { type: 'live', id: 'cbs-stamps' },
       { type: 'p', text: 'Eleven brands as a sheet of perforated postage stamps, each in its own near-black colour, each hiding its country’s flag. The perforation is a CSS mask, so the flag is genuinely underneath the stamp rather than layered on top. On phones there is no hover, so the flag reveals as the stamp crosses the centre of the screen. My first version toggled a class at the centre line with a transition and it flickered: a binary state driven by a continuous input. The fix was a smoothstep falloff from the viewport centre computed every frame, with the radius slightly larger than a stamp so rows hand off to each other.' },
     ]},
-    { id: 'parts', title: 'The small parts', kicker: 'Details', blocks: [
+    { id: 'parts', nav: 'Small parts', title: 'The small parts', kicker: 'Details', blocks: [
       { type: 'p', text: 'A language proves itself in the pieces nobody is asked to notice. The ticker, the logo pill and the floating navigation share one glass: the same blur, the same hairline, the same 999px radius, so the chrome reads as one instrument panel rather than three widgets. The search field lives inside the pill with its shortcut printed on it, and Shop opens a sheet, not a dropdown.' },
       { type: 'live', id: 'cbs-nav' },
       { type: 'p', text: 'The buy column on a product page is the densest thing in the store and the only place a customer has to make a decision, so it is the only place with two buttons. The quantity stepper, the outlined Buy Now and the solid Add to Cart sit on one raised plate; the trust row under it is mono, iconed, and never a badge. The short description arrives as a bulleted list and renders as chips, which collapsed a tall grey column into one scannable row.' },
@@ -77,11 +77,11 @@ export const cbs: Project = {
         { kicker: 'Wrong', title: 'Counting compositing layers', text: 'The site died on pinch-zoom. My first diagnosis counted layers. The real cost was decoded image memory, width × height × 4 bytes regardless of file size: 144 MB, with eleven brand logos at 1057×750 rendered into 105-pixel chips. Fixed to 76 MB, and blur surfaces cut from 579 to 14.' },
       ]},
     ]},
-    { id: 'numbers', title: 'Craft under constraint', kicker: 'Every performance gain had to be invisible', blocks: [
+    { id: 'numbers', nav: 'The constraint', title: 'Craft under constraint', kicker: 'Every performance gain had to be invisible', blocks: [
       { type: 'stats', items: [{ n: '81 ms', l: 'blocking long tasks on the home page, from 1,249' }, { n: '14', l: 'stylesheets, from 26' }, { n: '12', l: 'scripts, from 35' }, { n: '0.000', l: 'CLS, before and after' }] },
       { type: 'p', text: 'No version control, no build, no local environment: every change was made through the WordPress admin on the live store while it took orders, with weekly backups and staging locked. A seven-day cache made correct work look broken for a week. And the obvious verification, a pixel diff, does not work here because product lists are randomised per request, so I diffed the set of product IDs instead. The last full sweep captured 599 screenshots across 321 URLs with zero failures. It launched with a sitewide `noindex` caught the night before, 2,656 customers migrated without a single email sent, and 99 reviews carried across intact.' },
     ]},
-    { id: 'reflection', title: 'What I would do differently', blocks: [
+    { id: 'reflection', nav: 'Looking back', title: 'What I would do differently', blocks: [
       { type: 'p', text: '**I would pin far less of the page.** Roughly 7,700 of the 16,000 pixels of the mobile home page are sticky-pinned. Each section is good in isolation; I never added them up. The right question was never “is this section good”, it was “how much of this page is allowed to hold the reader still”. That is the page-level version of the mistake I caught on the product page and missed on the home page.' },
       { type: 'p', text: '**I would test on the client’s phone far earlier.** Two of the three things I killed were killed by it, after they were built. **I shipped a footer four times without looking at it**, verifying with computed styles that cannot see clipping or a void; the client saw a broken footer four times. Now nothing is done until it has been looked at, at desktop and at mobile. And I would have argued harder for staging on day one; caution on a live store is not free, it shows up as fewer experiments.' },
       { type: 'quote', text: 'The thing I am proudest of is not a screen. It is that a stranger can open a product page, see a reference number and a route printed on the frame, and understand without being told that this shop knows where its stock came from.' },

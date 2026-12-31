@@ -1,16 +1,14 @@
 import type { Block } from '../content/types';
-import type { ReactNode } from 'react';
-import { motion } from 'framer-motion';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { CbsLive } from './CbsLive';
 
 /** **bold** → <strong> */
 const rich = (s: string): ReactNode => s.split(/(\*\*[^*]+\*\*)/g).map((p, i) => p.startsWith('**') ? <strong key={i}>{p.slice(2, -2)}</strong> : p);
 
 const Reveal = ({ children, className = '', style }: { children: ReactNode; className?: string; style?: React.CSSProperties }) => (
-  <motion.div className={className} style={style} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-60px' }} transition={{ duration: 0.6, ease: [0.22, 0.61, 0.36, 1] }}>{children}</motion.div>
+  <motion.div className={`cs-reveal ${className}`} style={style} initial={{ opacity: 0, clipPath: 'inset(12% 0 0 0)' }} whileInView={{ opacity: 1, clipPath: 'inset(0% 0 0 0)' }} viewport={{ once: true, margin: '-40px' }} transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}>{children}</motion.div>
 );
-
-const widths = { text: 'max-w-[760px]', wide: 'max-w-[1100px]', full: 'max-w-[1400px]' } as const;
 
 /** images, or silent looping clips for .mp4 sources */
 const Media = ({ src, alt, style, ratio }: { src: string; alt: string; style?: React.CSSProperties; ratio?: string }) =>
@@ -18,19 +16,53 @@ const Media = ({ src, alt, style, ratio }: { src: string; alt: string; style?: R
     ? <video src={src} autoPlay muted loop playsInline preload="metadata" aria-label={alt} style={{ display: 'block', width: '100%', height: 'auto', ...style }} />
     : <img src={src} alt={alt} loading="lazy" style={{ ...(ratio ? { aspectRatio: ratio, width: '100%', height: 'auto', objectFit: 'cover' } : {}), ...style }} />;
 
+/** Count a leading number when the stat is a plain figure; otherwise show it as written. */
+function StatValue({ n, accent }: { n: string; accent: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const seen = useInView(ref, { once: true, margin: '-20%' });
+  const reduce = useReducedMotion();
+  const parsed = /^(\d+(?:\.\d+)?)(.*)$/.exec(n);
+  const numeric = parsed?.[1];
+  const suffix = parsed?.[2] ?? '';
+  const [shown, setShown] = useState(reduce || !numeric ? n : `0${suffix}`);
+
+  useEffect(() => {
+    if (!seen || !numeric || reduce) { setShown(n); return; }
+    const target = Number(numeric);
+    const decimals = numeric.includes('.') ? numeric.split('.')[1].length : 0;
+    const start = performance.now();
+    let raf = 0;
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / 900);
+      const eased = 1 - (1 - t) ** 3;
+      setShown(`${(target * eased).toFixed(decimals)}${suffix}`);
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [seen, n, reduce, numeric, suffix]);
+
+  return <div ref={ref} className="font-semibold tracking-[-0.03em] leading-none" style={{ fontSize: 'clamp(34px, 5vw, 64px)', color: accent }}>{shown}</div>;
+}
+
 export const BlockView = ({ b, accent }: { b: Block; accent: string }) => {
   switch (b.type) {
-    case 'p': return <div className="cs-prose w-full max-w-[760px] mx-auto px-6"><p>{rich(b.text)}</p></div>;
-    case 'lead': return <div className="w-full max-w-[760px] mx-auto px-6"><p className="text-[20px] md:text-[24px] leading-[1.45] font-medium tracking-[-0.01em] text-ink">{rich(b.text)}</p></div>;
-    case 'h': return <div className="w-full max-w-[760px] mx-auto px-6 pt-4"><h3 className="text-[22px] md:text-[26px] font-semibold tracking-[-0.015em] text-ink">{b.text}</h3></div>;
-    case 'note': return <div className="w-full max-w-[760px] mx-auto px-6"><div className="cs-glass rounded-[18px] p-6 text-[15.5px] leading-relaxed text-ink/75"><span className="block mb-2 text-[12px] font-medium uppercase tracking-[0.2em]" style={{ color: accent }}>Note</span>{rich(b.text)}</div></div>;
+    case 'p': return <div className="cs-prose case-block"><p>{rich(b.text)}</p></div>;
+    case 'lead': return <div className="case-block"><p className="text-[22px] md:text-[28px] leading-[1.35] font-medium tracking-[-0.02em] text-ink">{rich(b.text)}</p></div>;
+    case 'h': return <div className="case-block pt-4"><h3 className="text-[22px] md:text-[26px] font-semibold tracking-[-0.015em] text-ink">{b.text}</h3></div>;
+    case 'note': return <div className="case-block"><div className="cs-glass rounded-[18px] p-6 text-[15.5px] leading-relaxed text-ink/75"><span className="block mb-2 text-[12px] font-medium uppercase tracking-[0.2em]" style={{ color: accent }}>Note</span>{rich(b.text)}</div></div>;
     case 'quote': return (
-      <div className="w-full max-w-[900px] mx-auto px-6">
-        <Reveal><blockquote className="text-center text-[22px] md:text-[30px] font-semibold leading-[1.3] tracking-[-0.015em] text-ink">“{b.text}”{b.who && <footer className="mt-4 text-[13px] font-medium uppercase tracking-[0.2em] text-ink/45">{b.who}</footer>}</blockquote></Reveal>
+      <div className="case-block case-block--wide">
+        <Reveal>
+          <blockquote className="cs-quote text-left text-[26px] md:text-[40px] font-semibold leading-[1.15] tracking-[-0.03em] text-ink">
+            <span aria-hidden style={{ color: accent }}>“</span>{b.text}<span aria-hidden style={{ color: accent }}>”</span>
+            {b.who && <footer className="mt-4 text-[13px] font-medium uppercase tracking-[0.2em] text-ink/45">{b.who}</footer>}
+          </blockquote>
+        </Reveal>
       </div>
     );
     case 'list': return (
-      <div className="w-full max-w-[760px] mx-auto px-6">
+      <div className="case-block">
         <ol className="cs-steps flex flex-col">
           {b.items.map((it, i) => (
             <li key={i} className="relative flex gap-4 pb-6 last:pb-0">
@@ -43,11 +75,11 @@ export const BlockView = ({ b, accent }: { b: Block; accent: string }) => {
       </div>
     );
     case 'stats': return (
-      <div className="w-full max-w-[1000px] mx-auto px-6">
+      <div className="case-block case-block--wide">
         <Reveal className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {b.items.map(st => (
-            <div key={st.l} className="cs-glass rounded-[18px] p-5 md:p-6">
-              <div className="font-semibold tracking-[-0.03em] leading-none" style={{ fontSize: 'clamp(30px, 4vw, 48px)', color: accent }}>{st.n}</div>
+            <div key={st.l} className="cs-stat rounded-[22px] p-5 md:p-6">
+              <StatValue n={st.n} accent={accent} />
               <div className="text-[13.5px] md:text-[14.5px] text-ink/60 mt-3 leading-snug">{st.l}</div>
             </div>
           ))}
@@ -55,7 +87,7 @@ export const BlockView = ({ b, accent }: { b: Block; accent: string }) => {
       </div>
     );
     case 'cards': return (
-      <div className="w-full max-w-[1000px] mx-auto px-6">
+      <div className="case-block case-block--wide">
         <div className={`grid gap-3 ${b.cols === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3'}`}>
           {b.items.map((c, i) => (
             <Reveal key={i} className="cs-glass rounded-[18px] p-6">
@@ -68,7 +100,7 @@ export const BlockView = ({ b, accent }: { b: Block; accent: string }) => {
       </div>
     );
     case 'img': return (
-      <figure className={`w-full ${widths[b.size ?? 'wide']} mx-auto px-6`}>
+      <figure className={`case-block ${b.size === 'full' ? 'case-block--full' : 'case-block--wide'}`}>
         <Reveal>
           <div className="fig" style={{ background: b.bg, padding: b.pad ? 'clamp(16px, 4vw, 48px)' : 0 }}>
             <Media src={b.src} alt={b.alt} ratio={b.ratio} style={b.pad ? { borderRadius: 12 } : undefined} />
@@ -81,14 +113,14 @@ export const BlockView = ({ b, accent }: { b: Block; accent: string }) => {
       const cols = b.cols ?? 3;
       const cls = cols === 2 ? 'md:grid-cols-2' : cols === 4 ? 'grid-cols-2 md:grid-cols-4' : 'md:grid-cols-3';
       return (
-        <figure className="w-full max-w-[1100px] mx-auto px-6">
+        <figure className="case-block case-block--wide">
           <Reveal>
             <div className={`rounded-[22px] ${b.bg ? 'p-6 md:p-10' : ''}`} style={{ background: b.bg }}>
               <div className={`grid gap-4 md:gap-6 ${cls} ${b.phone ? 'items-end' : ''}`}>
                 {b.images.map((im, i) => (
                   <div key={i} className={b.phone ? 'flex flex-col items-center gap-3' : ''}>
                     <div className={b.phone ? 'phone w-full max-w-[260px]' : 'fig'}><Media src={im.src} alt={im.alt} ratio={im.ratio} /></div>
-                    {im.caption && <div className={`text-[13.5px] mt-2 leading-snug text-ink/55 ${b.bg ? 'text-center' : ''}`}>{im.caption}</div>}
+                    {im.caption && <div className="text-[13.5px] mt-2 leading-snug text-ink/55 text-left">{im.caption}</div>}
                   </div>
                 ))}
               </div>

@@ -33,7 +33,7 @@ export const misfits: Project = {
       ]},
       { type: 'p', text: 'Personas and empathy maps turned these into three needs the app had to meet: **meaningful connection**, **communities diverse enough to find your niche**, and **events that are easy to organise and easy to say yes to**.' },
     ]},
-    { id: 'decisions', title: 'Three decisions that shaped the app', kicker: 'Design decisions', blocks: [
+    { id: 'decisions', nav: 'Three decisions', title: 'Three decisions that shaped the app', kicker: 'Design decisions', blocks: [
       { type: 'list', items: [
         '**Clubs, not profiles.** The home of the app is a club, built around an interest, not a feed of people. A shared interest is a reason to talk that does not feel forced, which answers the first finding. Clubs are grouped into Sporty, Brainiac and Cultural, so browsing feels like picking a plan, not shopping for people.',
         '**Show the club before you commit.** Joining a group of strangers is a risk. The club page answers the questions people actually have before saying yes: when it meets, who runs it, who else is in it, and what a meetup really looks like, with photos from past events.',

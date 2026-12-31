@@ -3,7 +3,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { Navigation } from './components/Navigation';
 import { Home } from './pages/Home';
 import { CaseStudy } from './pages/CaseStudy';
-import { SkyBackground } from './components/SkyBackground';
 import { PageTransitionProvider } from './components/PageTransition';
 import { lazy, Suspense } from 'react';
 import { pageTop, isIOS } from './lib/pageTop';
@@ -48,23 +47,20 @@ function App() {
 
   // Home and the case studies sit on the sky; anything else is dark. Keep the page
   // background and Safari's bar colour in step (index.html sets them before first paint).
-  const isCase = location.pathname.startsWith('/work/');
   const isPlay = location.pathname === '/playground' || location.pathname.startsWith('/playground/');
-  const onSky = isHome || isCase || isPlay;
   useEffect(() => {
-    document.documentElement.classList.toggle('sky', onSky);
-    document.documentElement.classList.toggle('ios-top', onSky && isIOS());
-    document.querySelector('meta[name=theme-color]')?.setAttribute('content', onSky ? '#2c8bc6' : '#0f0d16');
-  }, [onSky]);
+    document.documentElement.classList.remove('sky', 'burned');
+    document.documentElement.classList.toggle('ios-top', isIOS());
+    document.body.style.backgroundColor = '#f6f6f4';
+    document.body.style.color = '#17191e';
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', '#f6f6f4');
+  }, [location.pathname]);
 
   return (
     <PageTransitionProvider>
-      <main className={`w-full min-h-screen ${onSky ? 'bg-transparent' : 'bg-[#0f0d16]'} text-[#f4f2f8] selection:bg-[#DF95FF]/30 relative`} style={{ overflowX: 'clip' }}>
-        {/* The live sky. Remounted per page (under the transition) so it tracks that page's hero. */}
-        {onSky && <SkyBackground key={location.pathname} />}
+      <main className="relative min-h-screen w-full bg-[#f6f6f4] text-[#17191e] selection:bg-[#1c7ec4]/20" style={{ overflowX: 'clip' }}>
         <ScrollToTop />
-        {/* case studies have their own top bar */}
-        {!isCase && !isPlay && <Navigation revealStep={isHome ? revealStep : 3} />}
+        {!isPlay && <Navigation revealStep={isHome ? revealStep : 3} />}
         <Routes>
           <Route path="/" element={<Home onReveal={handleReveal} />} />
           <Route path="/work/:slug" element={<CaseStudy />} />
