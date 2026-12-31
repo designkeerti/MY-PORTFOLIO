@@ -9,7 +9,7 @@ import type { LiveId } from '../content/types';
    scripts, served from this site with the same assets. Nothing is redrawn. */
 
 const Panel = ({ children, label, right, href, wide = true }: { children: ReactNode; label: string; right?: ReactNode; href?: string; wide?: boolean }) => (
-  <motion.div className={`w-full ${wide ? 'max-w-[1240px]' : 'max-w-[1000px]'} mx-auto px-6`} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-60px' }} transition={{ duration: .6 }}>
+  <motion.div className={`case-block case-block--full w-full ${wide ? 'max-w-[1240px]' : 'max-w-[1000px]'}`} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-60px' }} transition={{ duration: .6 }}>
     <div className="rounded-[26px] overflow-hidden" style={{ background: '#000', boxShadow: '0 40px 80px -40px rgba(0,0,0,.6)' }}>
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-6 md:px-8 pt-5 pb-4">
         <span className="kicker" style={{ color: '#6cbde0' }}>● Live from the store · {label}</span>
@@ -98,7 +98,7 @@ const phones: { src: string; label: string; note: string }[] = [
 ];
 
 const MobilePanel = () => (
-  <motion.div className="w-full max-w-[1240px] mx-auto px-6" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-60px' }} transition={{ duration: .6 }}>
+  <motion.div className="case-block case-block--full w-full max-w-[1240px]" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-60px' }} transition={{ duration: .6 }}>
     <div className="rounded-[26px] p-6 md:p-10" style={{ background: '#000' }}>
       <div className="kicker mb-8" style={{ color: '#6cbde0' }}>● Live from the store · the same pages at 390px, scrollable</div>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 md:gap-10 items-start">
@@ -121,7 +121,7 @@ const inks = [
 const stamps = [['#2a1014', 'Apollon'], ['#1a0408', 'Anarchy'], ['#1e1a14', 'Bake'], ['#0a0d12', 'Beast'], ['#2d3a2a', 'Combat Fuel'], ['#1f0e1a', 'Genius'], ['#0d2848', 'Per4m'], ['#1a1812', 'Black Lion'], ['#3a1f25', 'Strom'], ['#1c1c1c', 'Gasp'], ['#0c1016', 'Better Bodies']];
 
 const TokensPanel = () => (
-  <motion.div className="w-full max-w-[1240px] mx-auto px-6" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-60px' }} transition={{ duration: .6 }}>
+  <motion.div className="case-block case-block--full w-full max-w-[1240px]" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-60px' }} transition={{ duration: .6 }}>
     <div className="rounded-[26px] overflow-hidden p-6 md:p-10 grid gap-10 md:gap-12 md:grid-cols-[1.25fr_1fr]" style={{ background: '#000', color: '#fff' }}>
       <div>
         <div className="kicker mb-6" style={{ color: '#6cbde0' }}>Type</div>

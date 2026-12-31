@@ -1,41 +1,53 @@
-import { useState, useEffect } from 'react';
-import { useReducedMotion } from 'framer-motion';
-import { HeroSection } from '../components/HeroSection';
+import { useEffect, useState } from 'react';
 import { WorkCards } from '../components/WorkCards';
 import { PlaygroundSection } from '../components/PlaygroundSection';
-import { WorldGate } from '../components/WorldGate';
 import { AboutSection } from '../components/AboutSection';
-import { useScrollControl } from '../components/SmoothScroll';
+import { PixelGlobe, PixelSky } from '../components/PixelSky';
 
 export const Home = ({ onReveal }: { onReveal: (n: number) => void }) => {
-  const reduce = useReducedMotion();
-  const [revealStep, setRevealStep] = useState(0);
-  const { stopScroll, startScroll } = useScrollControl();
+  const [shift, setShift] = useState(0);
 
-  // Lock scroll until the hero animation is complete
+  useEffect(() => { onReveal(3); }, [onReveal]);
+
   useEffect(() => {
-    if (revealStep < 3) stopScroll(); else startScroll();
-    return () => startScroll();
-  }, [revealStep, stopScroll, startScroll]);
+    const on = () => {
+      const y = window.scrollY;
+      setShift(Math.min(1, Math.max(0, (y - 40) / 260)));
+    };
+    on();
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, []);
 
-  useEffect(() => { onReveal(revealStep); }, [revealStep, onReveal]);
+  const second = shift > 0.5;
 
   return (
-    <>
-      <HeroSection onRevealStepChange={setRevealStep} />
-      {revealStep >= 3 && (
-        <>
-          {/* The work rises into the same frame as the logos: pulled up under the end of the
-              pinned hero, it fades and slides in a beat after its top edge appears. */}
-          <div className={reduce ? 'relative z-20' : 'relative z-20 -mt-[12svh] md:-mt-[28svh]'}>
-            <WorkCards />
-          </div>
-          {/* the playground: small tools (on phones this is where the skill cards were) */}
-          <PlaygroundSection />
-          <WorldGate />
-          <AboutSection />
-        </>
-      )}
-    </>
+    <div className="studio-page">
+      <section className="studio-hero">
+        <PixelSky className="studio-hero__sky" />
+        <div className="studio-hero__copy">
+          <h1>
+            <span className="studio-hero__line" style={{ opacity: second ? 0 : 1 }} aria-hidden={second}>
+              Designer who<br />ships the work
+            </span>
+            <span className="studio-hero__line" style={{ opacity: second ? 1 : 0 }} aria-hidden={!second}>
+              Product designer<br />who builds it
+            </span>
+          </h1>
+          <p>I’m Keerthi, designing interfaces, motion and systems, and taking them from the first sketch through to production.</p>
+        </div>
+      </section>
+
+      <div id="work" className="studio-work">
+        <WorkCards />
+        <PlaygroundSection />
+      </div>
+
+      <AboutSection />
+
+      <section className="studio-close" aria-hidden>
+        <PixelGlobe className="studio-close__globe" />
+      </section>
+    </div>
   );
 };

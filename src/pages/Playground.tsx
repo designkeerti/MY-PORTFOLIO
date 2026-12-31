@@ -66,7 +66,7 @@ export default function Playground() {
 
       {/* hero, on the sky */}
       <section data-sky-hero className="relative px-5 pb-12 pt-[calc(6.5rem+env(safe-area-inset-top))] md:pb-20 md:pt-36">
-        <div className="mx-auto flex max-w-[760px] flex-col items-center text-center">
+        <div className="mx-auto flex max-w-[760px] flex-col items-start text-left">
           <p className="text-[12px] font-medium uppercase tracking-[0.24em] text-ink/55">{t ? 'Playground' : 'Keerthi Vardhan'}</p>
           <h1 className="section-title mt-3 text-[clamp(34px,6vw,72px)] leading-[1.02]">{t ? t.title : 'Playground'}</h1>
           <p className="mt-5 max-w-[54ch] text-[16px] leading-relaxed text-ink/70 md:text-[18px]">

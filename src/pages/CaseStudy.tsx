@@ -1,134 +1,80 @@
 import { useCallback, useEffect, useMemo, useState, type MouseEvent } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
-import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
 import { projects, bySlug } from '../content/projects';
 import { PreviewPlayer } from '../previews/PreviewPlayer';
 import { BlockView } from '../casestudy/Blocks';
 import type { Glance as GlanceT } from '../content/types';
 import { TransitionLink, cameFrom } from '../components/PageTransition';
-import { pageTop } from '../lib/pageTop';
-import { FilmPlayer, PlayGlyph, mmss, onAccent, useFilm, type FilmInfo } from '../components/FilmPlayer';
+import { FilmPlayer, PlayGlyph, mmss, useFilm, type FilmInfo } from '../components/FilmPlayer';
 
 /**
- * A case study, in the site's light language: a frosted top bar (back, title), the
- * hero on the live sky (title, summary, facts, the project's reel in a glass frame),
- * then the story on a light sheet that slides up over the sky. The visit button sits in
- * the top bar. The written study is on every screen; the film is an extra way through it.
+ * A case study, left aligned: the company, the outcome, the facts, then the work.
+ * The written study stays on the page. The film is another way through it.
+ * Live CBS pieces stay embedded and usable.
  */
 
 export const CaseStudy = () => {
   const { slug } = useParams();
   const project = bySlug(slug);
-  const reduce = useReducedMotion();
   const scenes = useMemo(() => project?.preview() ?? [], [project]);
-  // reading progress, measured from the page's top (below the room kept above it on iOS)
-  const { scrollY } = useScroll();
-  const reading = useTransform(scrollY, v => {
-    const top = pageTop();
-    const max = document.documentElement.scrollHeight - window.innerHeight - top;
-    return max > 0 ? Math.min(1, Math.max(0, (v - top) / max)) : 0;
-  });
-  const progress = useSpring(reading, { stiffness: 200, damping: 30, mass: 0.3 });
   const film = useFilm(slug ?? '');
   const [watching, setWatching] = useState(false);
   const closeFilm = useCallback(() => setWatching(false), []);
-  // the top bar slims down once you start reading
-  const [slim, setSlim] = useState(false);
-  useEffect(() => {
-    const on = () => setSlim(window.scrollY - pageTop() > 40);
-    on(); window.addEventListener('scroll', on, { passive: true });
-    return () => window.removeEventListener('scroll', on);
-  }, []);
 
   if (!project) return <Navigate to="/" replace />;
   const { meta } = project;
   const idx = projects.findIndex(p => p.meta.slug === meta.slug);
   const next = projects[(idx + 1) % projects.length];
-  const facts: [string, string][] = [['Role', meta.role], ['Timeline', project.timeline], ['Focus', project.expertise]];
   const navItems = [
-    ...(project.glance ? [{ id: 'glance', label: 'At a glance', n: '' }] : []),
+    ...(project.glance ? [{ id: 'glance', label: 'Overview', n: '' }] : []),
     ...project.chapters.map((c, i) => ({ id: c.id, label: c.nav ?? c.title, n: String(i + 1).padStart(2, '0') })),
   ];
 
   return (
-    <article className="relative text-ink">
-      {/* top bar */}
-      {/* starts 6px down (padding 6px less): Safari 26 samples 4px inside the screen edge for a
-          pinned bar to tint its status bar from; missing it, the page shows behind the clock */}
-      <header className={`fixed inset-x-0 top-[6px] z-50 px-3 transition-[padding] duration-300 md:px-6 ${slim ? 'pt-[calc(0.4rem-6px+env(safe-area-inset-top))]' : 'pt-[calc(0.75rem-6px+env(safe-area-inset-top))]'}`}>
-        <div className={`relative mx-auto flex max-w-[1100px] items-center justify-between rounded-full border transition-[height,padding] duration-300 ${slim ? 'h-11 px-1.5' : 'h-14 px-2'} border-white/80 bg-white/70 shadow-[0_12px_30px_-20px_rgba(15,30,55,0.5)] backdrop-blur-xl`}>
-          <TransitionLink back to={cameFrom(`/work/${slug}`, '/#work')} aria-label="Back"
-            className={`flex items-center justify-center rounded-full bg-white text-ink shadow-[0_2px_8px_-2px_rgba(15,30,55,0.25)] transition-[width,height,transform] duration-300 hover:-translate-x-0.5 ${slim ? 'h-8 w-8' : 'h-10 w-10'}`}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden><path d="M15 6l-6 6 6 6" /></svg>
-          </TransitionLink>
-          <span className={`absolute left-1/2 max-w-[44%] -translate-x-1/2 truncate font-semibold tracking-[-0.01em] transition-[font-size] duration-300 ${slim ? 'text-[14px]' : 'text-[15px]'}`}>{meta.company}</span>
-          {project.link
-            ? <a href={project.link.href} target="_blank" rel="noopener noreferrer" aria-label={project.link.label}
-                className={`flex items-center gap-1.5 rounded-full font-medium shadow-[0_6px_16px_-8px_rgba(15,30,55,0.5)] transition-[height,padding,font-size,transform] duration-300 hover:-translate-y-0.5 ${slim ? 'h-8 px-3 text-[13px]' : 'h-10 px-4 text-[14px]'}`}
-                style={{ background: meta.accent, color: onAccent(meta.accent) }}>
-                <span className="hidden sm:inline">Visit site</span><span className="sm:hidden">Visit</span>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5" aria-hidden><path d="M7 17 17 7M8 7h9v9" /></svg>
-              </a>
-            : <span className={slim ? 'w-8' : 'w-10'} aria-hidden />}
-          <motion.span aria-hidden className="absolute inset-x-6 bottom-0 h-[2px] origin-left rounded-full" style={{ scaleX: progress, background: meta.accent }} />
+    <article className="case-page">
+      <TransitionLink back to={cameFrom(`/work/${slug}`, '/#work')} className="case-page__back" aria-label="Back to work">← Work</TransitionLink>
+
+      <header className="case-hero">
+        <p className="case-hero__co">{meta.company}</p>
+        <h1>{meta.title}</h1>
+        <p className="case-hero__sum">{project.summary}</p>
+        <div className="case-hero__tags">
+          <span>{meta.role}</span>
+          <span>{meta.year}</span>
+          <span>{meta.tag}</span>
+          {project.link && <a href={project.link.href} target="_blank" rel="noopener noreferrer">Visit site ↗</a>}
         </div>
+        <dl className="case-hero__facts">
+          <div><dt>Role</dt><dd>{meta.role}</dd></div>
+          <div><dt>Timeline</dt><dd>{project.timeline}</dd></div>
+          <div><dt>Focus</dt><dd>{project.expertise}</dd></div>
+        </dl>
+        {film && <WatchButton film={film} onClick={() => setWatching(true)} />}
       </header>
 
-      {/* hero, on the sky */}
-      <section data-sky-hero className="relative flex min-h-[100svh] flex-col justify-center px-5 pb-10 pt-[calc(6rem+env(safe-area-inset-top))] md:block md:min-h-0 md:pb-24 md:pt-36">
-        <div className="mx-auto flex max-w-[860px] flex-col items-center text-center">
-          <p className="text-[12px] font-medium uppercase tracking-[0.24em] text-ink/55">{meta.company} · {meta.year}</p>
-          <h1 className="section-title mt-3 text-[clamp(28px,5.6vw,68px)] md:mt-4 leading-[1.02]">{meta.title}</h1>
-          <p className="mt-6 max-w-[58ch] text-[16px] leading-relaxed text-ink/70 md:text-[18px]">{project.summary}</p>
-          <dl className="mt-6 flex flex-wrap justify-center gap-2 md:mt-8">
-            {facts.map(([k, v]) => (
-              <div key={k} className="rounded-full border border-white/80 bg-white/60 px-4 py-2 text-left backdrop-blur-md">
-                <dt className="inline text-[12px] font-medium uppercase tracking-[0.18em] text-ink/45">{k} </dt>
-                <dd className="inline text-[14px] text-ink/80">{v}</dd>
-              </div>
-            ))}
-          </dl>
-          {film && <WatchButton film={film} accent={meta.accent} onClick={() => setWatching(true)} className="mt-7 inline-flex" />}
-        </div>
-        <div className="mx-auto mt-8 w-full max-w-[1040px] rounded-[26px] md:mt-12 border border-white/80 bg-white/40 p-2 shadow-[0_40px_80px_-40px_rgba(15,30,55,0.6)] backdrop-blur-md md:p-3">
-          <PreviewPlayer scenes={scenes} accent={meta.accent} className="rounded-[20px]" />
-        </div>
-      </section>
+      <div className="case-media">
+        <PreviewPlayer scenes={scenes} accent={meta.accent} className="rounded-[20px]" />
+      </div>
 
-      {/* the story, on a light sheet; a side nav on large screens, a chapter strip on smaller ones */}
-      <div className="relative rounded-t-[32px] bg-[#f7f6f2] pb-28 pt-10 shadow-[0_-30px_60px_-40px_rgba(15,30,55,0.5)] md:rounded-t-[44px] md:pt-24">
-        <ChapterStrip items={navItems} accent={meta.accent} />
-        <div className="mx-auto max-w-[1480px] lg:grid lg:grid-cols-[210px_minmax(0,1fr)] xl:grid-cols-[250px_minmax(0,1fr)]">
-          <SideNav items={navItems} accent={meta.accent} film={film} onWatch={() => setWatching(true)} />
-          <div className="min-w-0">
-            <div className="flex flex-col gap-20 md:gap-32">
-              {project.glance && <Glance g={project.glance} accent={meta.accent} />}
-              {project.chapters.map((c, i) => (
-                <section key={c.id} id={'s-' + c.id} className="flex scroll-mt-28 flex-col gap-9 md:gap-11">
-                  <header className="mx-auto flex w-full max-w-[860px] flex-col items-start px-6 text-left md:items-center md:text-center">
-                    <span className="text-[12px] font-medium uppercase tracking-[0.24em]" style={{ color: meta.accent }}>
-                      {String(i + 1).padStart(2, '0')}{c.kicker ? ` · ${c.kicker}` : ''}
-                    </span>
-                    <motion.h2 className="section-title mt-3 text-[clamp(32px,5vw,64px)] leading-[0.98]" initial={reduce ? false : { clipPath: 'inset(0 0 100% 0)' }} whileInView={{ clipPath: 'inset(0 0 0% 0)' }} viewport={{ once: true, margin: '-12%' }} transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}>{c.title}</motion.h2>
-                  </header>
-                  {c.blocks.map((b, k) => <BlockView key={k} b={b} accent={meta.accent} />)}
-                </section>
-              ))}
-            </div>
+      <div className="case-body">
+        <ChapterStrip items={navItems} />
+        <SideNav items={navItems} film={film} onWatch={() => setWatching(true)} />
+        <div className="case-story">
+          {project.glance && <Glance g={project.glance} accent={meta.accent} />}
+          {project.chapters.map((c, i) => (
+            <section key={c.id} id={'s-' + c.id} className="case-chapter">
+              <header>
+                <span>{String(i + 1).padStart(2, '0')}{c.kicker ? ` · ${c.kicker}` : ''}</span>
+                <h2>{c.title}</h2>
+              </header>
+              {c.blocks.map((b, k) => <BlockView key={k} b={b} accent={meta.accent} />)}
+            </section>
+          ))}
 
-            {/* next project */}
-            <TransitionLink to={`/work/${next.meta.slug}`} className="group mx-auto mt-28 block max-w-[760px] px-6">
-              <div className="cs-glass flex items-center justify-between gap-6 rounded-[24px] p-6 md:p-8">
-                <div>
-                  <p className="text-[12px] font-medium uppercase tracking-[0.22em] text-ink/45">Next case · {next.meta.company}</p>
-                  <p className="section-title mt-2 text-[clamp(22px,3vw,32px)] leading-tight">{next.meta.title}</p>
-                </div>
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition-transform duration-300 group-hover:translate-x-1" style={{ background: next.meta.accent, color: onAccent(next.meta.accent) }}>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-                </span>
-              </div>
-            </TransitionLink>
-          </div>
+          <TransitionLink to={`/work/${next.meta.slug}`} className="case-next">
+            <span>Next case · {next.meta.company}</span>
+            <strong>{next.meta.title}</strong>
+          </TransitionLink>
         </div>
       </div>
 
@@ -137,62 +83,48 @@ export const CaseStudy = () => {
   );
 };
 
-/** "Watch the case study", with its length. */
-function WatchButton({ film, accent, onClick, className = '' }: { film: FilmInfo; accent: string; onClick: () => void; className?: string }) {
+function WatchButton({ film, onClick }: { film: FilmInfo; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick}
-      className={`group items-center gap-3 rounded-full border border-white/80 bg-white/75 py-1.5 pl-1.5 pr-5 text-[15px] font-medium text-ink shadow-[0_14px_30px_-18px_rgba(15,30,55,0.55)] backdrop-blur-md transition-transform duration-300 hover:-translate-y-0.5 ${className}`}>
-      <span className="flex h-9 w-9 items-center justify-center rounded-full transition-transform duration-300 group-hover:scale-105" style={{ background: accent, color: onAccent(accent) }}><PlayGlyph /></span>
+    <button type="button" onClick={onClick} className="case-watch">
+      <PlayGlyph />
       Watch the case study
-      <span className="tabular-nums text-ink/45">{mmss(film.duration)}</span>
+      <span>{mmss(film.duration)}</span>
     </button>
   );
 }
 
-/** The thirty-second version: problem, role, what I did, what happened. */
 function Glance({ g, accent }: { g: GlanceT; accent: string }) {
-  const label = 'text-[12px] font-medium uppercase tracking-[0.22em]';
   return (
-    <section id="s-glance" className="mx-auto w-full max-w-[1000px] scroll-mt-24 px-6">
-      <header className="mb-9 flex flex-col items-start text-left md:mb-11 md:items-center md:text-center">
-        <span className={label} style={{ color: accent }}>At a glance</span>
-        <h2 className="section-title mt-3 text-[clamp(32px,5vw,64px)] leading-[0.98]">The short version</h2>
-      </header>
-      <div className="grid gap-3 md:grid-cols-2">
-        <div className="cs-problem rounded-[28px] p-7 md:col-span-2 md:p-10" style={{ ['--accent' as string]: accent }}>
-          <p className={`${label} text-ink/45`}>The problem</p>
-          <p className="mt-4 text-[24px] font-medium leading-[1.25] tracking-[-0.03em] text-ink md:text-[34px]">{g.problem}</p>
+    <section id="s-glance" className="case-glance">
+      <p className="case-kicker">Overview</p>
+      <h2>The short version</h2>
+      <div className="case-glance__grid">
+        <div className="case-glance__problem" style={{ ['--accent' as string]: accent }}>
+          <p>The problem</p>
+          <strong>{g.problem}</strong>
         </div>
-        <div className="cs-glass rounded-[22px] p-7">
-          <p className={`${label} text-ink/45`}>My role</p>
-          <p className="mt-3 text-[16px] leading-relaxed text-ink/75">{g.role}</p>
+        <div>
+          <p>My role</p>
+          <span>{g.role}</span>
         </div>
-        <div className="cs-glass rounded-[22px] p-7">
-          <p className={`${label} text-ink/45`}>What I did</p>
-          <ul className="mt-3 flex flex-col gap-2.5">
-            {g.did.map(d => (
-              <li key={d} className="flex gap-3 text-[16px] leading-snug text-ink/75">
-                <span className="mt-[0.5em] h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: accent }} aria-hidden />{d}
-              </li>
-            ))}
-          </ul>
+        <div>
+          <p>What I did</p>
+          <ul>{g.did.map(d => <li key={d}>{d}</li>)}</ul>
         </div>
-        <div className="rounded-[28px] border p-7 md:col-span-2 md:p-10" style={{ background: `color-mix(in srgb, ${accent} 14%, #ffffff)`, borderColor: `color-mix(in srgb, ${accent} 28%, #ffffff)` }}>
-          <p className={label} style={{ color: `color-mix(in srgb, ${accent} 70%, #17191e)` }}>Where it landed</p>
-          <p className="mt-4 text-[20px] leading-[1.4] tracking-[-0.02em] text-ink md:text-[26px]">{g.outcome}</p>
+        <div className="case-glance__out">
+          <p>Where it landed</p>
+          <strong>{g.outcome}</strong>
         </div>
       </div>
     </section>
   );
 }
 
-/** Large screens: a sticky list of the chapters, the one you are reading lit in the accent. */
-function SideNav({ items, accent, film, onWatch }: { items: { id: string; label: string; n: string }[]; accent: string; film: FilmInfo | null; onWatch: () => void }) {
+function SideNav({ items, film, onWatch }: { items: { id: string; label: string; n: string }[]; film: FilmInfo | null; onWatch: () => void }) {
   const [active, setActive] = useState(items[0]?.id);
   const ids = items.map(i => i.id).join(' ');
   useEffect(() => {
     const els = ids.split(' ').map(id => document.getElementById('s-' + id)).filter((e): e is HTMLElement => !!e);
-    // a section is "current" once its top passes 40% of the way down the screen
     const pick = () => {
       const line = window.innerHeight * 0.4;
       let cur = els[0]?.id;
@@ -206,55 +138,41 @@ function SideNav({ items, accent, film, onWatch }: { items: { id: string; label:
   }, [ids]);
   const go = (id: string) => (e: MouseEvent) => {
     e.preventDefault();
-    const el = document.getElementById('s-' + id);
-    if (!el) return;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    document.getElementById('s-' + id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     history.replaceState(null, '', '#s-' + id);
   };
   return (
-    <nav aria-label="Sections" className="hidden lg:block">
-      <div className="sticky top-24 pl-8 pr-2 xl:pl-12">
+    <nav aria-label="Sections" className="case-side">
+      <div>
         {film && (
-          <button type="button" onClick={onWatch} className="group mb-7 flex w-full items-center gap-3 rounded-[14px] border border-ink/10 bg-white/70 p-2 pr-3 text-left transition-colors hover:bg-white">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-transform group-hover:scale-105" style={{ background: accent, color: onAccent(accent) }}><PlayGlyph className="h-3 w-3" /></span>
-            <span className="text-[13px] font-medium leading-tight text-ink">Watch instead<span className="block font-normal tabular-nums text-ink/50">{mmss(film.duration)} with narration</span></span>
+          <button type="button" onClick={onWatch} className="case-side__watch">
+            Watch instead
+            <span>{mmss(film.duration)}</span>
           </button>
         )}
-        <p className="mb-4 text-[11px] font-medium uppercase tracking-[0.24em] text-ink/40">In this case</p>
-        <ol className="relative flex flex-col border-l border-ink/10">
-          {items.map(it => {
-            const on = it.id === active;
-            return (
-              <li key={it.id}>
-                <a href={'#s-' + it.id} onClick={go(it.id)} aria-current={on ? 'location' : undefined}
-                  className={`relative -ml-px flex gap-2.5 border-l-2 py-[7px] pl-4 pr-1 text-[13.5px] leading-snug transition-colors duration-200 ${on ? 'font-medium text-ink' : 'border-transparent text-ink/50 hover:text-ink/80'}`}
-                  style={on ? { borderColor: accent } : undefined}>
-                  <span className="w-5 shrink-0 tabular-nums text-[11.5px] leading-[1.6]" style={{ color: on ? accent : undefined }}>{it.n}</span>
-                  <span className="line-clamp-2">{it.label}</span>
-                </a>
-              </li>
-            );
-          })}
+        <ol>
+          {items.map(it => (
+            <li key={it.id}>
+              <a href={'#s-' + it.id} onClick={go(it.id)} aria-current={it.id === active ? 'location' : undefined} className={it.id === active ? 'is-on' : ''}>
+                {it.label}
+              </a>
+            </li>
+          ))}
         </ol>
       </div>
     </nav>
   );
 }
 
-/** Smaller screens: the chapters as a strip you can jump along while reading. */
-function ChapterStrip({ items, accent }: { items: { id: string; label: string; n: string }[]; accent: string }) {
+function ChapterStrip({ items }: { items: { id: string; label: string; n: string }[] }) {
   const go = (id: string) => (e: MouseEvent) => {
     e.preventDefault();
     document.getElementById('s-' + id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   return (
-    <nav aria-label="Chapters" className="cs-strip lg:hidden">
+    <nav aria-label="Chapters" className="case-strip">
       {items.map(it => (
-        <a key={it.id} href={'#s-' + it.id} onClick={go(it.id)} style={{ ['--accent' as string]: accent }}>
-          {it.n && <span>{it.n}</span>}
-          {it.label}
-        </a>
+        <a key={it.id} href={'#s-' + it.id} onClick={go(it.id)}>{it.label}</a>
       ))}
     </nav>
   );
