@@ -7,6 +7,7 @@ import { SkyBackground } from './components/SkyBackground';
 import { PageTransitionProvider } from './components/PageTransition';
 import { lazy, Suspense } from 'react';
 import { pageTop, isIOS } from './lib/pageTop';
+import { EmberCursor } from './components/EmberCursor';
 
 // dev-only page for recording project reels to video
 const ReelCapture = import.meta.env.DEV ? lazy(() => import('./pages/ReelCapture')) : null;
@@ -62,6 +63,7 @@ function App() {
       <main className={`w-full min-h-screen ${onSky ? 'bg-transparent' : 'bg-[#0f0d16]'} text-[#f4f2f8] selection:bg-[#DF95FF]/30 relative`} style={{ overflowX: 'clip' }}>
         {/* The live sky. Remounted per page (under the transition) so it tracks that page's hero. */}
         {onSky && <SkyBackground key={location.pathname} />}
+        {isHome && <EmberCursor />}
         <ScrollToTop />
         {/* case studies have their own top bar */}
         {!isCase && !isPlay && <Navigation revealStep={isHome ? revealStep : 3} />}

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type MouseEvent } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
-import { motion, useScroll, useSpring, useTransform } from 'framer-motion';
+import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
 import { projects, bySlug } from '../content/projects';
 import { PreviewPlayer } from '../previews/PreviewPlayer';
 import { BlockView } from '../casestudy/Blocks';
@@ -13,13 +13,13 @@ import { FilmPlayer, PlayGlyph, mmss, onAccent, useFilm, type FilmInfo } from '.
  * A case study, in the site's light language: a frosted top bar (back, title), the
  * hero on the live sky (title, summary, facts, the project's reel in a glass frame),
  * then the story on a light sheet that slides up over the sky. The visit button sits in
- * the top bar. On phones it is one screen: the reel, and a note that the complete case
- * study is on desktop (copy or email the link).
+ * the top bar. The written study is on every screen; the film is an extra way through it.
  */
 
 export const CaseStudy = () => {
   const { slug } = useParams();
   const project = bySlug(slug);
+  const reduce = useReducedMotion();
   const scenes = useMemo(() => project?.preview() ?? [], [project]);
   // reading progress, measured from the page's top (below the room kept above it on iOS)
   const { scrollY } = useScroll();
@@ -79,8 +79,8 @@ export const CaseStudy = () => {
         <div className="mx-auto flex max-w-[860px] flex-col items-center text-center">
           <p className="text-[12px] font-medium uppercase tracking-[0.24em] text-ink/55">{meta.company} · {meta.year}</p>
           <h1 className="section-title mt-3 text-[clamp(28px,5.6vw,68px)] md:mt-4 leading-[1.02]">{meta.title}</h1>
-          <p className="mt-6 hidden max-w-[58ch] text-[18px] leading-relaxed text-ink/70 md:block">{project.summary}</p>
-          <dl className="mt-8 hidden flex-wrap justify-center gap-2 md:flex">
+          <p className="mt-6 max-w-[58ch] text-[16px] leading-relaxed text-ink/70 md:text-[18px]">{project.summary}</p>
+          <dl className="mt-6 flex flex-wrap justify-center gap-2 md:mt-8">
             {facts.map(([k, v]) => (
               <div key={k} className="rounded-full border border-white/80 bg-white/60 px-4 py-2 text-left backdrop-blur-md">
                 <dt className="inline text-[12px] font-medium uppercase tracking-[0.18em] text-ink/45">{k} </dt>
@@ -88,28 +88,28 @@ export const CaseStudy = () => {
               </div>
             ))}
           </dl>
-          {film && <WatchButton film={film} accent={meta.accent} onClick={() => setWatching(true)} className="mt-7 hidden md:inline-flex" />}
+          {film && <WatchButton film={film} accent={meta.accent} onClick={() => setWatching(true)} className="mt-7 inline-flex" />}
         </div>
         <div className="mx-auto mt-8 w-full max-w-[1040px] rounded-[26px] md:mt-12 border border-white/80 bg-white/40 p-2 shadow-[0_40px_80px_-40px_rgba(15,30,55,0.6)] backdrop-blur-md md:p-3">
           <PreviewPlayer scenes={scenes} accent={meta.accent} className="rounded-[20px]" />
         </div>
-        <DesktopNote accent={meta.accent} company={meta.company} next={next.meta} film={film} onWatch={() => setWatching(true)} />
       </section>
 
-      {/* the story, on a light sheet; on large screens a side nav rides along */}
-      <div className="relative hidden rounded-t-[32px] bg-[#f7f6f2] pb-28 pt-16 md:block shadow-[0_-30px_60px_-40px_rgba(15,30,55,0.5)] md:rounded-t-[44px] md:pt-24">
+      {/* the story, on a light sheet; a side nav on large screens, a chapter strip on smaller ones */}
+      <div className="relative rounded-t-[32px] bg-[#f7f6f2] pb-28 pt-10 shadow-[0_-30px_60px_-40px_rgba(15,30,55,0.5)] md:rounded-t-[44px] md:pt-24">
+        <ChapterStrip items={navItems} accent={meta.accent} />
         <div className="mx-auto max-w-[1480px] lg:grid lg:grid-cols-[210px_minmax(0,1fr)] xl:grid-cols-[250px_minmax(0,1fr)]">
           <SideNav items={navItems} accent={meta.accent} film={film} onWatch={() => setWatching(true)} />
           <div className="min-w-0">
-            <div className="flex flex-col gap-24 md:gap-32">
+            <div className="flex flex-col gap-20 md:gap-32">
               {project.glance && <Glance g={project.glance} accent={meta.accent} />}
               {project.chapters.map((c, i) => (
-                <section key={c.id} id={'s-' + c.id} className="flex scroll-mt-24 flex-col gap-9 md:gap-11">
-                  <header className="mx-auto flex w-full max-w-[760px] flex-col items-center px-6 text-center">
+                <section key={c.id} id={'s-' + c.id} className="flex scroll-mt-28 flex-col gap-9 md:gap-11">
+                  <header className="mx-auto flex w-full max-w-[860px] flex-col items-start px-6 text-left md:items-center md:text-center">
                     <span className="text-[12px] font-medium uppercase tracking-[0.24em]" style={{ color: meta.accent }}>
                       {String(i + 1).padStart(2, '0')}{c.kicker ? ` · ${c.kicker}` : ''}
                     </span>
-                    <h2 className="section-title mt-3 text-[clamp(28px,4vw,46px)] leading-[1.06]">{c.title}</h2>
+                    <motion.h2 className="section-title mt-3 text-[clamp(32px,5vw,64px)] leading-[0.98]" initial={reduce ? false : { clipPath: 'inset(0 0 100% 0)' }} whileInView={{ clipPath: 'inset(0 0 0% 0)' }} viewport={{ once: true, margin: '-12%' }} transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}>{c.title}</motion.h2>
                   </header>
                   {c.blocks.map((b, k) => <BlockView key={k} b={b} accent={meta.accent} />)}
                 </section>
@@ -154,14 +154,14 @@ function Glance({ g, accent }: { g: GlanceT; accent: string }) {
   const label = 'text-[12px] font-medium uppercase tracking-[0.22em]';
   return (
     <section id="s-glance" className="mx-auto w-full max-w-[1000px] scroll-mt-24 px-6">
-      <header className="mb-9 flex flex-col items-center text-center md:mb-11">
+      <header className="mb-9 flex flex-col items-start text-left md:mb-11 md:items-center md:text-center">
         <span className={label} style={{ color: accent }}>At a glance</span>
-        <h2 className="section-title mt-3 text-[clamp(28px,4vw,46px)] leading-[1.06]">The short version</h2>
+        <h2 className="section-title mt-3 text-[clamp(32px,5vw,64px)] leading-[0.98]">The short version</h2>
       </header>
       <div className="grid gap-3 md:grid-cols-2">
-        <div className="cs-glass rounded-[22px] p-7 md:col-span-2">
+        <div className="cs-problem rounded-[28px] p-7 md:col-span-2 md:p-10" style={{ ['--accent' as string]: accent }}>
           <p className={`${label} text-ink/45`}>The problem</p>
-          <p className="mt-3 text-[19px] font-medium leading-[1.45] tracking-[-0.01em] text-ink md:text-[21px]">{g.problem}</p>
+          <p className="mt-4 text-[24px] font-medium leading-[1.25] tracking-[-0.03em] text-ink md:text-[34px]">{g.problem}</p>
         </div>
         <div className="cs-glass rounded-[22px] p-7">
           <p className={`${label} text-ink/45`}>My role</p>
@@ -177,9 +177,9 @@ function Glance({ g, accent }: { g: GlanceT; accent: string }) {
             ))}
           </ul>
         </div>
-        <div className="rounded-[22px] border p-7 md:col-span-2" style={{ background: `color-mix(in srgb, ${accent} 11%, #ffffff)`, borderColor: `color-mix(in srgb, ${accent} 26%, #ffffff)` }}>
+        <div className="rounded-[28px] border p-7 md:col-span-2 md:p-10" style={{ background: `color-mix(in srgb, ${accent} 14%, #ffffff)`, borderColor: `color-mix(in srgb, ${accent} 28%, #ffffff)` }}>
           <p className={label} style={{ color: `color-mix(in srgb, ${accent} 70%, #17191e)` }}>Where it landed</p>
-          <p className="mt-3 text-[17px] leading-relaxed text-ink/85">{g.outcome}</p>
+          <p className="mt-4 text-[20px] leading-[1.4] tracking-[-0.02em] text-ink md:text-[26px]">{g.outcome}</p>
         </div>
       </div>
     </section>
@@ -242,54 +242,20 @@ function SideNav({ items, accent, film, onWatch }: { items: { id: string; label:
   );
 }
 
-/** Phones: the reel is the case study; the full story is offered for a bigger screen. */
-function DesktopNote({ accent, company, next, film, onWatch }: { accent: string; company: string; next: { slug: string; company: string }; film: FilmInfo | null; onWatch: () => void }) {
-  const [copied, setCopied] = useState(false);
-  const url = typeof window !== 'undefined' ? window.location.href.split('#')[0] : '';
-  const copy = async () => {
-    try { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 2200); } catch { /* clipboard blocked */ }
+/** Smaller screens: the chapters as a strip you can jump along while reading. */
+function ChapterStrip({ items, accent }: { items: { id: string; label: string; n: string }[]; accent: string }) {
+  const go = (id: string) => (e: MouseEvent) => {
+    e.preventDefault();
+    document.getElementById('s-' + id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
-  const mail = `mailto:?subject=${encodeURIComponent(`${company} case study, Keerthi Vardhan`)}&body=${encodeURIComponent(`Read on desktop: ${url}`)}`;
-  const btn = 'flex flex-1 items-center justify-center gap-2 rounded-full py-3.5 text-[15px] font-medium transition-transform active:scale-[0.98]';
-  const nextLink = (
-    <TransitionLink to={`/work/${next.slug}`} className="mt-4 inline-flex items-center gap-1.5 text-[14px] font-medium text-ink/70">
-      Next case: {next.company}
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5" aria-hidden><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-    </TransitionLink>
-  );
-  const card = 'mx-auto mt-5 w-full max-w-[460px] rounded-[22px] border border-white/80 bg-white/70 p-4 text-center shadow-[0_24px_50px_-30px_rgba(15,30,55,0.55)] backdrop-blur-md md:hidden';
-
-  // with a film, phones get the whole case study after all: watch it here, read it later
-  if (film) return (
-    <div className={card}>
-      <p className="text-[17px] font-semibold tracking-[-0.01em] text-ink">The full case study, in {Math.round(film.duration / 60)} minutes</p>
-      <p className="mt-1.5 text-[14.5px] leading-snug text-ink/60">Problem, research, decisions and outcome, narrated, with captions.</p>
-      <button type="button" onClick={onWatch} className={`${btn} mt-4 w-full`} style={{ background: accent, color: onAccent(accent) }}>
-        <PlayGlyph className="h-4 w-4" /> Watch the case study <span className="tabular-nums opacity-70">{mmss(film.duration)}</span>
-      </button>
-      <p className="mt-4 text-[13.5px] text-ink/55">Prefer reading? The written version is on desktop.</p>
-      <div className="mt-2 flex justify-center gap-5 text-[14px] font-medium text-ink/75">
-        <button type="button" onClick={copy} className="underline decoration-ink/20 underline-offset-4">{copied ? 'Link copied' : 'Copy link'}</button>
-        <a href={mail} className="underline decoration-ink/20 underline-offset-4">Email it to me</a>
-      </div>
-      {nextLink}
-    </div>
-  );
-
   return (
-    <div className={card}>
-      <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-[13px] text-ink/80" style={{ background: 'linear-gradient(135deg,#dcf2ff,#93d2f5)' }}>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6" aria-hidden>
-          <rect x="3" y="4" width="18" height="12" rx="2" fill="currentColor" fillOpacity="0.14" /><path d="M8 20h8M12 16v4" />
-        </svg>
-      </span>
-      <p className="mt-3 text-[17px] font-semibold tracking-[-0.01em] text-ink">The complete case study is on desktop</p>
-      <p className="mt-1.5 text-[14.5px] leading-snug text-ink/60">The full story, research and process read best on a bigger screen. Save it for later.</p>
-      <div className="mt-4 flex gap-2">
-        <button type="button" onClick={copy} className={`${btn} border border-ink/15 bg-white text-ink`}>{copied ? 'Link copied' : 'Copy link'}</button>
-        <a href={mail} className={btn} style={{ background: accent, color: onAccent(accent) }}>Email it to me</a>
-      </div>
-      {nextLink}
-    </div>
+    <nav aria-label="Chapters" className="cs-strip lg:hidden">
+      {items.map(it => (
+        <a key={it.id} href={'#s-' + it.id} onClick={go(it.id)} style={{ ['--accent' as string]: accent }}>
+          {it.n && <span>{it.n}</span>}
+          {it.label}
+        </a>
+      ))}
+    </nav>
   );
 }

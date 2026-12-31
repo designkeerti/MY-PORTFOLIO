@@ -30,7 +30,7 @@ export const infinity: Project = {
         { kicker: 'All the way through', title: '“Where is my money?”', text: 'Payments and materials were tracked by the firm, not visible to the person paying.' },
       ]},
     ]},
-    { id: 'decisions', title: 'Transparency, turned into features', kicker: 'Design decisions', blocks: [
+    { id: 'decisions', nav: 'The decisions', title: 'Transparency, turned into features', kicker: 'Design decisions', blocks: [
       { type: 'list', items: [
         '**Price first.** A Quotation Calculator on the website gives an estimate in a few steps: commercial, renovation or residential, then the details. It puts the most anxious question at the top of the funnel instead of behind a sales call.',
         '**Let clients bring their taste.** A Moodboard where clients collect and share inspiration turns the design process into a collaboration from day one, and gives the designers a better brief.',

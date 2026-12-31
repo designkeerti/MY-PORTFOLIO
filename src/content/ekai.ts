@@ -32,7 +32,7 @@ export const ekai: Project = {
         { kicker: '03', title: 'Fix mobile', text: 'So people can understand the product and act from any device.' },
       ]},
     ]},
-    { id: 'research', title: 'Understanding the real story', kicker: 'Conversations first, then numbers', blocks: [
+    { id: 'research', nav: 'The real story', title: 'Understanding the real story', kicker: 'Conversations first, then numbers', blocks: [
       { type: 'p', text: 'To understand the gap between the product and the website, I started with simple conversations. They revealed more than data could: people were not just unclear about what ekai did, they were unsure whether they could trust an AI to step into their daily workflow.' },
       { type: 'grid', cols: 2, images: [
         { src: A + '8a4iZa5eFbEIAn5WfbUsQT4UqE.png', alt: 'Persona: team leads and members', caption: 'Team leads and members. Run standups, track progress, answer the same questions daily. Frustration, mixed with hope.' },
